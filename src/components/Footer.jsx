@@ -9,7 +9,7 @@ export default function Footer() {
         <div>
 
           <h1 className="text-3xl font-bold text-green-400">
-            Grocery Store
+            Rupali's Store
           </h1>
 
           <p className="mt-4 text-gray-400">
@@ -61,9 +61,9 @@ export default function Footer() {
 
             <p>Mumbai, Maharashtra</p>
 
-            <p>+91 9876543210</p>
+            <p>+91 7208170769</p>
 
-            <p>grocerystore@gmail.com</p>
+            <p>Rupalisstore@gmail.com</p>
 
           </div>
 
@@ -73,7 +73,7 @@ export default function Footer() {
 
       <div className="border-t border-gray-800 py-4 text-center text-gray-500">
 
-        © 2026 Grocery Store. All Rights Reserved.
+        © 2026 Rupali's Store. All Rights Reserved.
 
       </div>
 

@@ -3,7 +3,7 @@ import Toast from "@/components/Toast"
 import "./globals.css"
 
 export const metadata = {
-  title: "Grocery Store",
+  title: "Rupali's Store",
   description: "Fresh groceries delivered to your home",
 }
 
