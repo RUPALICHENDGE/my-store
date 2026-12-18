@@ -13,14 +13,49 @@ export default function Navbar({
   return (
     <div className={`sticky top-0 z-50 shadow-lg ${darkMode ? "bg-black text-white" : "bg-white text-black"}`}>
 
-      <div className="max-w-7xl mx-auto px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-4 flex flex-wrap md:flex-nowrap justify-between items-center gap-3 sm:gap-4">
 
         {/* Logo */}
-        <Link href="/">
-          <h1 className="text-3xl font-bold text-green-500 cursor-pointer">
+        <Link href="/" className="order-1">
+          <h1 className="text-xl sm:text-3xl font-bold text-green-500 cursor-pointer whitespace-nowrap">
             Rupali's Store
           </h1>
         </Link>
+
+        {/* Right Side */}
+        <div className="order-2 md:order-3 flex items-center gap-2 sm:gap-3">
+
+          {/* Dark Mode */}
+          <button
+            onClick={() => setDarkMode(!darkMode)}
+            aria-label="Toggle dark mode"
+            className="bg-green-600 text-white px-3 py-2 sm:px-4 rounded-xl font-bold"
+          >
+            {darkMode ? "☀️" : "🌙"}
+          </button>
+
+          {/* Login */}
+          <Link href="/login" aria-label="Login">
+            <div className="bg-gray-800 text-white px-3 py-2 sm:px-5 sm:py-3 rounded-xl font-bold cursor-pointer hover:bg-gray-700 duration-300 whitespace-nowrap">
+              👤<span className="hidden sm:inline"> Login</span>
+            </div>
+          </Link>
+
+          {/* Wishlist */}
+          <Link href="/wishlist" aria-label="Wishlist">
+            <div className="bg-red-500 text-white px-3 py-2 sm:px-5 sm:py-3 rounded-xl font-bold cursor-pointer hover:bg-red-600 duration-300 whitespace-nowrap">
+              ❤️<span className="hidden sm:inline"> Wishlist</span>
+            </div>
+          </Link>
+
+          {/* Cart */}
+          <Link href="/cart" aria-label="Cart">
+            <div className="bg-green-600 text-white px-3 py-2 sm:px-5 sm:py-3 rounded-xl font-bold cursor-pointer hover:bg-green-700 duration-300 whitespace-nowrap">
+              🛒<span className="hidden sm:inline"> Cart:</span> {cartCount}
+            </div>
+          </Link>
+
+        </div>
 
         {/* Search */}
         <input
@@ -28,42 +63,8 @@ export default function Navbar({
           placeholder="Search products..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className={`border px-5 py-3 rounded-xl w-full md:w-96 outline-none ${darkMode ? "bg-gray-900 text-white border-gray-700" : "bg-white text-black"}`}
+          className={`order-3 md:order-2 border px-4 py-2 sm:px-5 sm:py-3 rounded-xl w-full md:w-96 outline-none text-base ${darkMode ? "bg-gray-900 text-white border-gray-700" : "bg-white text-black"}`}
         />
-
-        {/* Right Side */}
-        <div className="flex items-center gap-3">
-
-          {/* Dark Mode */}
-          <button
-            onClick={() => setDarkMode(!darkMode)}
-            className="bg-green-600 text-white px-4 py-2 rounded-xl font-bold"
-          >
-            {darkMode ? "☀️" : "🌙"}
-          </button>
-
-          {/* Login */}
-          <Link href="/login">
-            <div className="bg-gray-800 text-white px-5 py-3 rounded-xl font-bold cursor-pointer hover:bg-gray-700 duration-300">
-              👤 Login
-            </div>
-          </Link>
-
-          {/* Wishlist */}
-          <Link href="/wishlist">
-            <div className="bg-red-500 text-white px-5 py-3 rounded-xl font-bold cursor-pointer hover:bg-red-600 duration-300">
-              ❤️ Wishlist
-            </div>
-          </Link>
-
-          {/* Cart */}
-          <Link href="/cart">
-            <div className="bg-green-600 text-white px-5 py-3 rounded-xl font-bold cursor-pointer hover:bg-green-700 duration-300">
-              🛒 Cart: {cartCount}
-            </div>
-          </Link>
-
-        </div>
 
       </div>
 

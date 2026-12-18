@@ -11,9 +11,9 @@ export default function CartPage() {
   const cardBg = darkMode ? "bg-gray-800" : "bg-white"
 
   return (
-    <div className={`min-h-screen p-10 ${bg}`}>
+    <div className={`min-h-screen p-4 sm:p-10 overflow-x-hidden ${bg}`}>
 
-      <h1 className="text-4xl font-bold text-center mb-10">🛒 Your Cart</h1>
+      <h1 className="text-2xl sm:text-4xl font-bold text-center mb-6 sm:mb-10">🛒 Your Cart</h1>
 
       {cart.length === 0 ? (
         <div className="text-center mt-20">
@@ -31,41 +31,52 @@ export default function CartPage() {
           {/* Cart Items */}
           <div className="flex flex-col gap-6">
             {cart.map((item) => (
-              <div key={item.id} className={`flex items-center gap-6 p-5 rounded-2xl shadow-lg ${cardBg}`}>
+  <div
+    key={item.id}
+    className={`${cardBg} rounded-2xl shadow-lg p-4 flex flex-col sm:flex-row sm:items-center gap-4`}
+  >
+    {/* फोटो + नाव + किंमत */}
+    <div className="flex items-center gap-4 flex-1 min-w-0">
+      <img
+        src={item.image}
+        alt={item.name}
+        className="w-20 h-20 sm:w-24 sm:h-24 object-cover rounded-xl shrink-0"
+      />
+      <div className="min-w-0">
+        <h2 className="text-lg sm:text-xl font-bold truncate">{item.name}</h2>
+        <p className="text-green-600 font-bold">₹{item.price}</p>
+      </div>
+    </div>
 
-                <img src={item.image} alt={item.name} className="w-24 h-24 object-cover rounded-xl" />
+    {/* qty + एकूण किंमत + Remove */}
+    <div className="flex items-center justify-between sm:justify-end gap-3">
+      <div className="flex items-center gap-3">
+        <button
+          onClick={() => updateQty(item.id, -1)}
+          className="bg-gray-200 text-black w-9 h-9 rounded-full font-bold"
+        >
+          -
+        </button>
+        <span className="font-bold w-6 text-center">{item.qty}</span>
+        <button
+          onClick={() => updateQty(item.id, 1)}
+          className="bg-green-600 text-white w-9 h-9 rounded-full font-bold"
+        >
+          +
+        </button>
+      </div>
 
-                <div className="flex-1">
-                  <h2 className="text-xl font-bold">{item.name}</h2>
-                  <p className="text-green-600 font-bold text-lg">₹{item.price}</p>
-                </div>
+      <p className="font-bold text-lg w-16 text-right">₹{item.price * item.qty}</p>
 
-                {/* Quantity */}
-                <div className="flex items-center gap-3">
-                  <button
-                    onClick={() => updateQty(item.id, -1)}
-                    className="bg-gray-200 text-black w-9 h-9 rounded-full font-bold text-xl hover:bg-gray-300"
-                  >-</button>
-                  <span className="text-xl font-bold">{item.qty}</span>
-                  <button
-                    onClick={() => updateQty(item.id, 1)}
-                    className="bg-green-600 text-white w-9 h-9 rounded-full font-bold text-xl hover:bg-green-700"
-                  >+</button>
-                </div>
-
-                {/* Item Total */}
-                <p className="text-lg font-bold w-20 text-right">₹{item.price * item.qty}</p>
-
-                {/* Remove */}
-                <button
-                  onClick={() => removeFromCart(item.id)}
-                  className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl font-bold"
-                >
-                  Remove
-                </button>
-
-              </div>
-            ))}
+      <button
+        onClick={() => removeFromCart(item.id)}
+        className="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-xl font-bold text-sm"
+      >
+        Remove
+      </button>
+    </div>
+  </div>
+))}
           </div>
 
           {/* Total & Checkout */}
