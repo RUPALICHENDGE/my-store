@@ -55,6 +55,12 @@ const products = [
 
 const categories = ["All", "Fruits", "Vegetables", "Dairy", "Bakery", "Beverages", "Grains"]
 
+const perks = [
+  { icon: "🚚", title: "Fast Delivery", text: "Next-day delivery" },
+  { icon: "🌱", title: "Fresh Quality", text: "Handpicked daily" },
+  { icon: "🔒", title: "Secure Payment", text: "UPI, Card & COD" },
+]
+
 export default function Home() {
   const { addToCart, toggleWishlist, wishlist, search, setSearch, darkMode, setDarkMode, cartCount } = useCart()
   const [selectedProduct, setSelectedProduct] = useState(null)
@@ -67,9 +73,10 @@ export default function Home() {
   })
 
   const bg = darkMode ? "bg-gray-900 text-white" : "bg-gray-100 text-black"
+  const perkBg = darkMode ? "bg-gray-800" : "bg-white"
 
   return (
-    <div className={`min-h-screen ${bg}`}>
+    <div className={`min-h-screen overflow-x-hidden ${bg}`}>
 
       <Navbar
         cartCount={cartCount}
@@ -79,16 +86,52 @@ export default function Home() {
         setDarkMode={setDarkMode}
       />
 
-      <div className="max-w-7xl mx-auto px-6 py-10">
-        <h2 className="text-4xl font-bold text-center mb-8">Our Products</h2>
+      {/* Hero Banner */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 mt-4 sm:mt-6">
+        <div className="bg-gradient-to-r from-green-600 to-emerald-500 text-white rounded-3xl p-6 sm:p-12 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-lg">
+          <div className="text-center sm:text-left">
+            <p className="font-semibold opacity-90">🌿 100% Fresh & Organic</p>
+            <h2 className="text-3xl sm:text-5xl font-extrabold mt-2 leading-tight">
+              Fresh groceries,<br />delivered to your door
+            </h2>
+            <p className="mt-3 opacity-90">Fruits, vegetables, dairy and more</p>
+            <a
+              href="#products"
+              className="inline-block mt-6 bg-white text-green-700 font-bold px-6 py-3 rounded-xl hover:scale-105 duration-300"
+            >
+              Shop Now
+            </a>
+          </div>
+          <div className="text-6xl sm:text-8xl">🥦🍎🥕</div>
+        </div>
+      </section>
 
-        {/* Category Filter */}
-        <div className="flex flex-wrap justify-center gap-3 mb-10">
+      {/* Perks */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 mt-4 sm:mt-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6">
+          {perks.map((p) => (
+            <div key={p.title} className={`${perkBg} rounded-2xl shadow p-4 flex items-center gap-4`}>
+              <span className="text-3xl">{p.icon}</span>
+              <div>
+                <p className="font-bold">{p.title}</p>
+                <p className="text-gray-500 text-sm">{p.text}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Products */}
+      <div id="products" className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 scroll-mt-32">
+        <h2 className="text-2xl sm:text-4xl font-bold text-center mb-6 sm:mb-8">Our Products</h2>
+
+        {/* Category Filter: मोबाईलवर आडवं स्क्रोल, मोठ्या screen वर wrap */}
+        <div className="flex gap-2 sm:gap-3 mb-8 sm:mb-10 overflow-x-auto pb-2 sm:flex-wrap sm:justify-center sm:overflow-visible [scrollbar-width:none]">
           {categories.map((cat) => (
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
-              className={`px-6 py-2 rounded-full font-semibold text-lg duration-300 ${
+              className={`shrink-0 whitespace-nowrap px-4 py-2 sm:px-6 rounded-full font-semibold text-base sm:text-lg duration-300 ${
                 activeCategory === cat
                   ? "bg-green-600 text-white shadow-lg"
                   : darkMode
@@ -101,11 +144,11 @@ export default function Home() {
           ))}
         </div>
 
-        {/* Products */}
+        {/* Products Grid */}
         {filteredProducts.length === 0 ? (
           <p className="text-center text-gray-500 text-xl mt-20">No products found.</p>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
             {filteredProducts.map((item) => (
               <ProductCard
                 key={item.id}
