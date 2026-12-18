@@ -35,6 +35,11 @@ export default function OrdersPage() {
                 <div>
                   <p className="text-gray-500 text-sm">Order ID: #{order.id}</p>
                   <p className="text-gray-500 text-sm">Date: {order.date}</p>
+                  {order.deliveryDate && (
+                    <p className="text-green-600 text-sm font-semibold mt-1">
+                      🚚 Delivery: {order.deliveryDate}, {order.deliverySlot}
+                    </p>
+                  )}
                 </div>
                 <div className="flex flex-col items-end gap-1">
                   <span className="bg-green-100 text-green-700 px-4 py-1 rounded-full font-bold text-sm">
@@ -43,6 +48,12 @@ export default function OrdersPage() {
                   <span className="text-gray-500 text-sm">
                     {order.payment === "cod" ? "💵 Cash on Delivery" : order.payment === "upi" ? "📱 UPI" : "💳 Card"}
                   </span>
+                  {order.paymentStatus && (
+                    <span className="text-gray-500 text-sm">{order.paymentStatus}</span>
+                  )}
+                  {order.transactionId && (
+                    <span className="text-gray-400 text-xs">Txn: {order.transactionId}</span>
+                  )}
                 </div>
               </div>
 

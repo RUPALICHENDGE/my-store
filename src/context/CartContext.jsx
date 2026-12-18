@@ -61,6 +61,10 @@ export function CartProvider({ children }) {
       address: orderDetails.address,
       city: orderDetails.city,
       payment: orderDetails.payment,
+      paymentStatus: orderDetails.paymentStatus,     
+      transactionId: orderDetails.transactionId,     
+      deliveryDate: orderDetails.deliveryDate,       
+      deliverySlot: orderDetails.deliverySlot,       
       status: "Confirmed",
     }
     setOrders((prev) => [newOrder, ...prev])

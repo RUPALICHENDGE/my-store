@@ -5,6 +5,54 @@ import { useCart } from "@/context/CartContext"
 import { useRouter } from "next/navigation"
 
 export default function CheckoutPage() {
+ const formatCard = (v) => v.replace(/\D/g, "").slice(0, 16).replace(/(.{4})/g, "$1 ").trim()
+
+const formatExpiry = (v) => {
+  const d = v.replace(/\D/g, "").slice(0, 4)
+  return d.length > 2 ? d.slice(0, 2) + "/" + d.slice(2) : d
+}
+
+const luhnCheck = (num) => {
+  let sum = 0, alt = false
+  for (let i = num.length - 1; i >= 0; i--) {
+    let n = parseInt(num[i])
+    if (alt) { n *= 2; if (n > 9) n -= 9 }
+    sum += n
+    alt = !alt
+  }
+  return sum % 10 === 0
+}
+
+const validExpiry = (v) => {
+  const m = v.match(/^(\d{2})\/(\d{2})$/)
+  if (!m) return false
+  const mm = +m[1], yy = +m[2]
+  if (mm < 1 || mm > 12) return false
+  return new Date(2000 + yy, mm, 0, 23, 59, 59) >= new Date()
+}
+
+const validUpi = (v) => /^[\w.-]{2,}@[a-zA-Z]{2,}$/.test(v)
+
+
+const fakePayment = (method) =>
+  new Promise((resolve) =>
+    setTimeout(() => {
+      if (method === "cod") return resolve({ success: true, transactionId: null })
+      resolve({ success: true, transactionId: "TXN" + Date.now() })
+      // resolve({ success: false, message: "Payment failed. Please try again." })
+    }, 2000)
+  )
+  const SLOTS = ["9 AM - 12 PM", "12 PM - 4 PM", "4 PM - 8 PM"]
+
+// संध्याकाळी 6 नंतर order दिली तर 2 दिवसांनी, नाहीतर उद्या
+const getDeliveryDate = () => {
+  const d = new Date()
+  d.setDate(d.getDate() + (d.getHours() >= 18 ? 2 : 1))
+  return d
+}
+
+const formatDate = (d) =>
+  d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })
   const { cart, cartTotal, darkMode, placeOrder } = useCart()
   const router = useRouter()
 
@@ -12,36 +60,74 @@ export default function CheckoutPage() {
   const [payment, setPayment] = useState("cod")
   const [errors, setErrors] = useState({})
   const [orderPlaced, setOrderPlaced] = useState(false)
+  const [details, setDetails] = useState({ upi: "", cardNumber: "", expiry: "", cvv: "", cardName: "" })
+  const [processing, setProcessing] = useState(false)
+  const [paymentError, setPaymentError] = useState("")
 
   const bg = darkMode ? "bg-gray-900 text-white" : "bg-gray-100 text-black"
   const cardBg = darkMode ? "bg-gray-800" : "bg-white"
   const inputClass = `w-full border px-4 py-3 rounded-xl outline-none ${darkMode ? "bg-gray-700 text-white border-gray-600" : "bg-white text-black border-gray-300"}`
+  const [slot, setSlot] = useState(SLOTS[0])
+  const deliveryDate = formatDate(getDeliveryDate())
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
     setErrors({ ...errors, [e.target.name]: "" })
   }
+  const handleDetails = (e) => {
+  let { name, value } = e.target
+  if (name === "cardNumber") value = formatCard(value)
+  if (name === "expiry") value = formatExpiry(value)
+  if (name === "cvv") value = value.replace(/\D/g, "").slice(0, 3)
+  setDetails({ ...details, [name]: value })
+  setErrors({ ...errors, [name]: "" })
+}
 
   const validate = () => {
     const newErrors = {}
-    if (!form.name.trim()) newErrors.name = "Name required"
-    if (!form.phone.trim() || form.phone.length !== 10) newErrors.phone = "Valid 10-digit phone required"
-    if (!form.address.trim()) newErrors.address = "Address required"
-    if (!form.city.trim()) newErrors.city = "City required"
-    if (!form.pincode.trim() || form.pincode.length !== 6) newErrors.pincode = "Valid 6-digit pincode required"
+    if (!/^\d{10}$/.test(form.phone)) newErrors.phone = "Valid 10-digit phone required"
+if (!/^\d{6}$/.test(form.pincode)) newErrors.pincode = "Valid 6-digit pincode required"
+
+if (payment === "upi" && !validUpi(details.upi)) newErrors.upi = "Enter valid UPI ID (e.g. name@upi)"
+if (payment === "card") {
+  const num = details.cardNumber.replace(/\s/g, "")
+  if (num.length !== 16 || !luhnCheck(num)) newErrors.cardNumber = "Invalid card number"
+  if (!details.cardName.trim()) newErrors.cardName = "Name on card required"
+  if (!validExpiry(details.expiry)) newErrors.expiry = "Invalid or expired date"
+  if (details.cvv.length !== 3) newErrors.cvv = "3-digit CVV required"
+}
     return newErrors
   }
 
-  const handlePlaceOrder = () => {
-    const newErrors = validate()
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors)
-      return
-    }
-    placeOrder({ address: form.address, city: form.city, payment })
-    setOrderPlaced(true)
-    setTimeout(() => router.push("/orders"), 2000)
+  const handlePlaceOrder = async () => {
+  if (processing) return
+  const newErrors = validate()
+  if (Object.keys(newErrors).length > 0) {
+    setErrors(newErrors)
+    return
   }
+  setProcessing(true)
+  setPaymentError("")
+
+  const result = await fakePayment(payment)
+  if (!result.success) {
+    setPaymentError(result.message)
+    setProcessing(false)
+    return
+  }
+
+  placeOrder({
+    address: form.address,
+    city: form.city,
+    payment,
+    paymentStatus: payment === "cod" ? "Pending (pay on delivery)" : "Paid",
+    transactionId: result.transactionId,
+    deliveryDate,        
+    deliverySlot: slot, 
+  })
+  setOrderPlaced(true)
+  setTimeout(() => router.push("/orders"), 2000)
+}
 
   if (orderPlaced) {
     return (
@@ -50,6 +136,7 @@ export default function CheckoutPage() {
           <div className="text-7xl mb-6">🎉</div>
           <h1 className="text-4xl font-bold text-green-600 mb-4">Order Placed!</h1>
           <p className="text-gray-500 text-lg mb-2">Thank you, <span className="font-bold">{form.name}</span>!</p>
+          <p className="text-gray-500 mb-2">Delivery by <span className="font-bold">{deliveryDate}, {slot}</span></p>
           <p className="text-gray-500">Redirecting to Order History...</p>
         </div>
       </div>
@@ -104,6 +191,18 @@ export default function CheckoutPage() {
               </div>
             </div>
           </div>
+          <div className={`${cardBg} rounded-2xl shadow-lg p-6`}>
+             <h2 className="text-2xl font-bold mb-2">🚚 Delivery Time</h2>
+            <p className="text-green-600 font-semibold mb-4">Estimated delivery: {deliveryDate}</p>
+            <div className="flex flex-col gap-3">
+            {SLOTS.map((s) => (
+            <label key={s} className={`flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer duration-300 ${slot === s ? "border-green-500 bg-green-50 text-black" : darkMode ? "border-gray-600" : "border-gray-200"}`}>
+            <input type="radio" name="slot" checked={slot === s} onChange={() => setSlot(s)} className="accent-green-600 w-5 h-5" />
+            <span className="font-semibold">{s}</span>
+            </label>
+            ))}
+        </div>
+     </div>
 
           {/* Payment */}
           <div className={`${cardBg} rounded-2xl shadow-lg p-6`}>
@@ -123,6 +222,35 @@ export default function CheckoutPage() {
           </div>
 
         </div>
+        {payment === "upi" && (
+  <div className="mt-4">
+    <input name="upi" placeholder="UPI ID (e.g. rupali@upi)" value={details.upi} onChange={handleDetails} className={inputClass} />
+    {errors.upi && <p className="text-red-500 text-sm mt-1">{errors.upi}</p>}
+  </div>
+)}
+
+{payment === "card" && (
+  <div className="mt-4 flex flex-col gap-4">
+    <div>
+      <input name="cardNumber" placeholder="1234 5678 9012 3456" value={details.cardNumber} onChange={handleDetails} inputMode="numeric" className={inputClass} />
+      {errors.cardNumber && <p className="text-red-500 text-sm mt-1">{errors.cardNumber}</p>}
+    </div>
+    <div>
+      <input name="cardName" placeholder="Name on Card" value={details.cardName} onChange={handleDetails} className={inputClass} />
+      {errors.cardName && <p className="text-red-500 text-sm mt-1">{errors.cardName}</p>}
+    </div>
+    <div className="grid grid-cols-2 gap-4">
+      <div>
+        <input name="expiry" placeholder="MM/YY" value={details.expiry} onChange={handleDetails} inputMode="numeric" className={inputClass} />
+        {errors.expiry && <p className="text-red-500 text-sm mt-1">{errors.expiry}</p>}
+      </div>
+      <div>
+        <input name="cvv" type="password" placeholder="CVV" value={details.cvv} onChange={handleDetails} inputMode="numeric" className={inputClass} />
+        {errors.cvv && <p className="text-red-500 text-sm mt-1">{errors.cvv}</p>}
+      </div>
+    </div>
+  </div>
+)}
 
         {/* Right — Order Summary */}
         <div>
@@ -143,11 +271,17 @@ export default function CheckoutPage() {
             <div className={`border-t mt-6 pt-4 ${darkMode ? "border-gray-600" : "border-gray-200"}`}>
               <div className="flex justify-between text-lg"><span>Subtotal</span><span>₹{cartTotal}</span></div>
               <div className="flex justify-between text-lg mt-2"><span>Delivery</span><span className="text-green-600 font-bold">FREE</span></div>
+              <div className="flex justify-between text-lg mt-2"><span>Delivery by</span><span className="font-bold">{deliveryDate}, {slot}</span></div>
               <div className="flex justify-between text-2xl font-bold mt-4"><span>Total</span><span className="text-green-600">₹{cartTotal}</span></div>
             </div>
-            <button onClick={handlePlaceOrder} className="mt-6 bg-green-600 hover:bg-green-700 text-white w-full py-4 rounded-xl text-xl font-bold duration-300">
-              Place Order 🎉
-            </button>
+            {paymentError && <p className="text-red-500 text-center mt-4">{paymentError}</p>}
+           <button
+           onClick={handlePlaceOrder}
+           disabled={processing}
+           className="mt-6 bg-green-600 hover:bg-green-700 disabled:opacity-60 disabled:cursor-not-allowed text-white w-full py-4 rounded-xl text-xl font-bold duration-300"
+          >
+          {processing ? "Processing payment..." : `Pay ₹${cartTotal}`}
+          </button>
             <button onClick={() => router.push("/cart")} className="mt-3 bg-gray-200 hover:bg-gray-300 text-black w-full py-3 rounded-xl font-bold duration-300">
               Back to Cart
             </button>
