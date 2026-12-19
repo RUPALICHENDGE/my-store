@@ -1,6 +1,7 @@
 "use client"
 
 import { createContext, useContext, useState, useEffect } from "react"
+import { translations, productNamesMr } from "@/lib/translations"
 
 const CartContext = createContext()
 
@@ -12,29 +13,43 @@ export function CartProvider({ children }) {
   const [orders, setOrders] = useState([])
   const [toast, setToast] = useState(null)
   const [savedList, setSavedList] = useState([])
-const [loaded, setLoaded] = useState(false)
+  const [loaded, setLoaded] = useState(false)
+  const [lang, setLang] = useState("en")
 
-// आधी सेव्ह केलेले orders आणि यादी परत आणा
-useEffect(() => {
-  try {
-    const o = localStorage.getItem("orders")
-    if (o) setOrders(JSON.parse(o))
-    const l = localStorage.getItem("monthlyList")
-    if (l) setSavedList(JSON.parse(l))
-  } catch (e) {}
-  setLoaded(true)
-}, [])
+  // आधी सेव्ह केलेली भाषा, orders आणि यादी परत आणा
+  useEffect(() => {
+    try {
+      const l = localStorage.getItem("lang")
+      if (l === "mr" || l === "en") setLang(l)
 
-useEffect(() => {
-  if (!loaded) return
-  try { localStorage.setItem("orders", JSON.stringify(orders)) } catch (e) {}
-}, [orders, loaded])
+      const o = localStorage.getItem("orders")
+      if (o) setOrders(JSON.parse(o))
 
-useEffect(() => {
-  if (!loaded) return
-  try { localStorage.setItem("monthlyList", JSON.stringify(savedList)) } catch (e) {}
-}, [savedList, loaded])
+      const list = localStorage.getItem("monthlyList")
+      if (list) setSavedList(JSON.parse(list))
+    } catch (e) {}
+    setLoaded(true)
+  }, [])
 
+  useEffect(() => {
+    if (!loaded) return
+    try { localStorage.setItem("orders", JSON.stringify(orders)) } catch (e) {}
+  }, [orders, loaded])
+
+  useEffect(() => {
+    if (!loaded) return
+    try { localStorage.setItem("monthlyList", JSON.stringify(savedList)) } catch (e) {}
+  }, [savedList, loaded])
+
+  const changeLang = (l) => {
+    setLang(l)
+    try { localStorage.setItem("lang", l) } catch (e) {}
+  }
+
+  // t("login") = निवडलेल्या भाषेतला मजकूर
+  const t = (key) => translations[lang][key] ?? translations.en[key] ?? key
+  // pn("Apple") = वस्तूचं नाव (मराठीत निवडलं असेल तर सफरचंद)
+  const pn = (name) => (lang === "mr" ? productNamesMr[name] || name : name)
 
   const showToast = (message, type = "success") => {
     setToast({ message, type })
@@ -45,7 +60,7 @@ useEffect(() => {
     setCart((prev) => {
       const exists = prev.find((p) => p.id === item.id)
       if (exists) {
-        return prev.map((p) => p.id === item.id ? { ...p, qty: p.qty + 1 } : p)
+        return prev.map((p) => (p.id === item.id ? { ...p, qty: p.qty + 1 } : p))
       }
       return [...prev, { ...item, qty: 1 }]
     })
@@ -59,7 +74,7 @@ useEffect(() => {
 
   const updateQty = (id, amount) => {
     setCart((prev) =>
-      prev.map((p) => p.id === id ? { ...p, qty: Math.max(1, p.qty + amount) } : p)
+      prev.map((p) => (p.id === id ? { ...p, qty: Math.max(1, p.qty + amount) } : p))
     )
   }
 
@@ -75,54 +90,46 @@ useEffect(() => {
       }
     })
   }
-  const addRecipe = (items, recipeName) => {
-  setCart((prev) => {
-    let next = [...prev]
-    items.forEach((item) => {
-      const exists = next.find((p) => p.id === item.id)
-      if (exists) {
-        next = next.map((p) => (p.id === item.id ? { ...p, qty: p.qty + 1 } : p))
-      } else {
-        next = [...next, { ...item, qty: 1 }]
-      }
-    })
-    return next
-  })
-  showToast(`${recipeName} चे सगळे घटक cart मध्ये टाकले! 🛒`)
-}
-const addItemsToCart = (items, message) => {
-  setCart((prev) => {
-    let next = [...prev]
-    items.forEach((item) => {
-      const exists = next.find((p) => p.id === item.id)
-      if (exists) {
-        next = next.map((p) => (p.id === item.id ? { ...p, qty: p.qty + item.qty } : p))
-      } else {
-        next = [...next, { ...item }]
-      }
-    })
-    return next
-  })
-  showToast(message)
-}
 
-const reorder = (order) => addItemsToCart(order.items, "जुना order पुन्हा cart मध्ये टाकला! 🛒")
-
-const saveMonthlyList = () => {
-  if (cart.length === 0) {
-    showToast("Cart रिकामं आहे, आधी वस्तू टाका", "error")
-    return
+  // एकाच वेळी अनेक वस्तू cart मध्ये टाकणं (qty सहित)
+  const addItemsToCart = (items, message) => {
+    setCart((prev) => {
+      let next = [...prev]
+      items.forEach((item) => {
+        const exists = next.find((p) => p.id === item.id)
+        if (exists) {
+          next = next.map((p) => (p.id === item.id ? { ...p, qty: p.qty + item.qty } : p))
+        } else {
+          next = [...next, { ...item }]
+        }
+      })
+      return next
+    })
+    showToast(message)
   }
-  setSavedList(cart.map((i) => ({ ...i })))
-  showToast("मासिक यादी सेव्ह केली! 📝")
-}
 
-const addListToCart = () => addItemsToCart(savedList, "मासिक यादी cart मध्ये टाकली! 🛒")
+  const addRecipe = (items, recipeName) => {
+    const withQty = items.map((i) => ({ ...i, qty: 1 }))
+    addItemsToCart(withQty, t("toast_recipe").replace("{name}", recipeName))
+  }
 
-const clearMonthlyList = () => {
-  setSavedList([])
-  showToast("यादी काढली", "error")
-}
+  const reorder = (order) => addItemsToCart(order.items, t("toast_reorder"))
+
+  const saveMonthlyList = () => {
+    if (cart.length === 0) {
+      showToast(t("toast_cart_empty"), "error")
+      return
+    }
+    setSavedList(cart.map((i) => ({ ...i })))
+    showToast(t("toast_list_saved"))
+  }
+
+  const addListToCart = () => addItemsToCart(savedList, t("toast_list_added"))
+
+  const clearMonthlyList = () => {
+    setSavedList([])
+    showToast(t("toast_list_cleared"), "error")
+  }
 
   const placeOrder = (orderDetails) => {
     const newOrder = {
@@ -133,28 +140,31 @@ const clearMonthlyList = () => {
       address: orderDetails.address,
       city: orderDetails.city,
       payment: orderDetails.payment,
-      paymentStatus: orderDetails.paymentStatus,     
-      transactionId: orderDetails.transactionId,     
-      deliveryDate: orderDetails.deliveryDate,       
-      deliverySlot: orderDetails.deliverySlot,       
+      paymentStatus: orderDetails.paymentStatus,
+      transactionId: orderDetails.transactionId,
+      deliveryDate: orderDetails.deliveryDate,
+      deliverySlot: orderDetails.deliverySlot,
       status: "Confirmed",
     }
     setOrders((prev) => [newOrder, ...prev])
     setCart([])
     showToast("Order placed successfully! 🎉")
+    return newOrder
   }
 
   const cartCount = cart.reduce((acc, item) => acc + item.qty, 0)
   const cartTotal = cart.reduce((acc, item) => acc + item.price * item.qty, 0)
-  
 
   return (
-    <CartContext.Provider value={{
-      cart, wishlist, search, setSearch, darkMode, setDarkMode,
-      addToCart, removeFromCart, updateQty, toggleWishlist,
-      cartCount, cartTotal, orders, placeOrder, toast, addRecipe, reorder, savedList, saveMonthlyList, addListToCart, clearMonthlyList
-      
-    }}>
+    <CartContext.Provider
+      value={{
+        cart, wishlist, search, setSearch, darkMode, setDarkMode,
+        addToCart, removeFromCart, updateQty, toggleWishlist,
+        cartCount, cartTotal, orders, placeOrder, toast,
+        addRecipe, reorder, savedList, saveMonthlyList, addListToCart, clearMonthlyList,
+        lang, changeLang, t, pn,
+      }}
+    >
       {children}
     </CartContext.Provider>
   )

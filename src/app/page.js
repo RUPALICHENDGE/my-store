@@ -56,25 +56,26 @@ const products = [
 const categories = ["All", "Fruits", "Vegetables", "Dairy", "Bakery", "Snacks", "Dry Fruits"]
 
 const perks = [
-  { icon: "🚚", title: "Fast Delivery", text: "Next-day delivery" },
-  { icon: "🌱", title: "Fresh Quality", text: "Handpicked daily" },
-  { icon: "🔒", title: "Secure Payment", text: "UPI, Card & COD" },
+  { icon: "🚚", title: "fast_delivery", text: "next_day" },
+  { icon: "🌱", title: "fresh_quality", text: "handpicked" },
+  { icon: "🔒", title: "secure_payment", text: "pay_modes" },
 ]
 const recipes = [
-  { id: "fruit-salad", emoji: "🥗", name: "Fruit Salad", items: ["Apple", "Banana", "Orange", "Strawberry", "Pineapple"] },
-  { id: "sandwich", emoji: "🥪", name: "Veg Sandwich", items: ["Brown Bread", "Butter", "Tomato", "Cucumber", "Onion", "Cheese"] },
-  { id: "pizza", emoji: "🍕", name: "Homemade Pizza", items: ["Pizza Base", "Cheese", "Tomato", "Onion"] },
-  { id: "mango-shake", emoji: "🥭", name: "Mango Shake", items: ["Mango", "Milk"] },
-  { id: "aloo", emoji: "🥔", name: "Aloo Tomato Sabzi", items: ["Potato", "Tomato", "Onion"] },
+  { id: "fruit-salad", key: "recipe_fruit_salad", emoji: "🥗", items: ["Apple", "Banana", "Orange", "Strawberry", "Pineapple"] },
+  { id: "sandwich", key: "recipe_sandwich", emoji: "🥪", items: ["Brown Bread", "Butter", "Tomato", "Cucumber", "Onion", "Cheese"] },
+  { id: "pizza", key: "recipe_pizza", emoji: "🍕", items: ["Pizza Base", "Cheese", "Tomato", "Onion"] },
+  { id: "mango-shake", key: "recipe_mango_shake", emoji: "🥭", items: ["Mango", "Milk"] },
+  { id: "aloo", key: "recipe_aloo", emoji: "🥔", items: ["Potato", "Tomato", "Onion"] },
 ]
 
 export default function Home() {
-  const { addToCart, toggleWishlist, wishlist, search, setSearch, darkMode, setDarkMode, cartCount } =  useCart()
+  const { addToCart, addRecipe, toggleWishlist, wishlist, search, setSearch, darkMode, setDarkMode, cartCount, t, pn } = useCart()
   const [selectedProduct, setSelectedProduct] = useState(null)
   const [activeCategory, setActiveCategory] = useState("All")
 
   const filteredProducts = products.filter((p) => {
-    const matchSearch = p.name.toLowerCase().includes(search.toLowerCase())
+    const matchSearch = p.name.toLowerCase().includes(search.toLowerCase()) ||
+    pn(p.name).includes(search)
     const matchCategory = activeCategory === "All" || p.category === activeCategory
     return matchSearch && matchCategory
   })
@@ -115,38 +116,38 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Perks */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 mt-4 sm:mt-6">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6">
-          {perks.map((p) => (
-            <div key={p.title} className={`${perkBg} rounded-2xl shadow p-4 flex items-center gap-4`}>
-              <span className="text-3xl">{p.icon}</span>
-              <div>
-                <p className="font-bold">{p.title}</p>
-                <p className="text-gray-500 text-sm">{p.text}</p>
-              </div>
-            </div>
-          ))}
+     {/* Perks */}
+<section className="max-w-7xl mx-auto px-4 sm:px-6 mt-4 sm:mt-6">
+  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6">
+    {perks.map((p) => (
+      <div key={p.title} className={`${perkBg} rounded-2xl shadow p-4 flex items-center gap-4`}>
+        <span className="text-3xl">{p.icon}</span>
+        <div>
+          <p className="font-bold">{t(p.title)}</p>
+          <p className="text-gray-500 text-sm">{t(p.text)}</p>
         </div>
-      </section>
+      </div>
+    ))}
+  </div>
+</section>
 
     {/* Recipes */}
-  <section className="max-w-7xl mx-auto px-4 sm:px-6 mt-8">
-  <h2 className="text-xl sm:text-3xl font-bold mb-1">👩‍🍳 आज काय बनवायचं?</h2>
-  <p className="text-gray-500 mb-4">एका क्लिकमध्ये सगळे घटक cart मध्ये</p>
+<section className="max-w-7xl mx-auto px-4 sm:px-6 mt-8">
+  <h2 className="text-xl sm:text-3xl font-bold mb-1">👩‍🍳 {t("recipes_title")}</h2>
+  <p className="text-gray-500 mb-4">{t("recipes_sub")}</p>
 
   <div className="flex gap-3 sm:gap-4 overflow-x-auto pb-3 [scrollbar-width:none]">
     {recipes.map((r) => (
       <div key={r.id} className={`${perkBg} shrink-0 w-56 sm:w-64 rounded-2xl shadow p-4 flex flex-col`}>
         <div className="text-4xl">{r.emoji}</div>
-        <h3 className="font-bold text-lg mt-2">{r.name}</h3>
-        <p className="text-gray-500 text-sm mt-1 flex-1">{r.items.join(", ")}</p>
+        <h3 className="font-bold text-lg mt-2">{t(r.key)}</h3>
+        <p className="text-gray-500 text-sm mt-1 flex-1">{r.items.map(pn).join(", ")}</p>
         <p className="font-bold text-green-600 mt-3">₹{recipeTotal(r)}</p>
         <button
-          onClick={() => addRecipe(recipeItems(r), r.name)}
+          onClick={() => addRecipe(recipeItems(r), t(r.key))}
           className="mt-2 bg-green-600 hover:bg-green-700 text-white py-2 rounded-xl font-bold duration-300"
         >
-          🛒 सगळं cart मध्ये टाका
+          🛒 {t("add_all")}
         </button>
       </div>
     ))}
