@@ -6,6 +6,7 @@ import Navbar from "@/components/Navbar"
 import ProductCard from "@/components/ProductCard"
 import ProductModal from "@/components/ProductModal"
 import Footer from "@/components/Footer"
+import MonthlyList from "@/components/MonthlyList"
 
 const products = [
   // 🍎 Fruits
@@ -151,7 +152,7 @@ export default function Home() {
     ))}
   </div>
 </section>
-
+   <MonthlyList />
 
       {/* Products */}
       <div id="products" className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 scroll-mt-32">

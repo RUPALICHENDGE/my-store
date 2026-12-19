@@ -4,7 +4,7 @@ import { useCart } from "@/context/CartContext"
 import { useRouter } from "next/navigation"
 
 export default function OrdersPage() {
-  const { orders, darkMode } = useCart()
+  const { orders, darkMode,  reorder  } = useCart()
   const router = useRouter()
 
   const bg = darkMode ? "bg-gray-900 text-white" : "bg-gray-100 text-black"
@@ -76,7 +76,12 @@ export default function OrdersPage() {
                 <p className="text-gray-500">📍 {order.address}, {order.city}</p>
                 <p className="text-xl font-bold text-green-600">Total: ₹{order.total}</p>
               </div>
-
+                <button
+                   onClick={() => { reorder(order); router.push("/cart") }}
+                   className="mt-4 bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-xl font-bold"
+                >
+                   🔁 Reorder
+               </button>
             </div>
           ))}
         </div>
