@@ -51,6 +51,21 @@ export function CartProvider({ children }) {
       }
     })
   }
+  const addRecipe = (items, recipeName) => {
+  setCart((prev) => {
+    let next = [...prev]
+    items.forEach((item) => {
+      const exists = next.find((p) => p.id === item.id)
+      if (exists) {
+        next = next.map((p) => (p.id === item.id ? { ...p, qty: p.qty + 1 } : p))
+      } else {
+        next = [...next, { ...item, qty: 1 }]
+      }
+    })
+    return next
+  })
+  showToast(`${recipeName} चे सगळे घटक cart मध्ये टाकले! 🛒`)
+}
 
   const placeOrder = (orderDetails) => {
     const newOrder = {
@@ -74,12 +89,14 @@ export function CartProvider({ children }) {
 
   const cartCount = cart.reduce((acc, item) => acc + item.qty, 0)
   const cartTotal = cart.reduce((acc, item) => acc + item.price * item.qty, 0)
+  
 
   return (
     <CartContext.Provider value={{
       cart, wishlist, search, setSearch, darkMode, setDarkMode,
       addToCart, removeFromCart, updateQty, toggleWishlist,
-      cartCount, cartTotal, orders, placeOrder, toast
+      cartCount, cartTotal, orders, placeOrder, toast, addRecipe
+      
     }}>
       {children}
     </CartContext.Provider>

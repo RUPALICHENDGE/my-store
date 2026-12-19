@@ -39,30 +39,36 @@ const products = [
   { id: 38, name: "Cake", price: 350, category: "Bakery", rating: 4.8, reviews: 200, image: "https://images.pexels.com/photos/291528/pexels-photo-291528.jpeg?auto=compress&cs=tinysrgb&w=400" },
   { id: 39, name: "Cookies", price: 120, category: "Bakery", rating: 4.7, reviews: 175, image: "https://images.pexels.com/photos/230325/pexels-photo-230325.jpeg?auto=compress&cs=tinysrgb&w=400" },
   { id: 41, name: "Pizza Base", price: 90, category: "Bakery", rating: 4.4, reviews: 115, image: "https://images.pexels.com/photos/905847/pexels-photo-905847.jpeg?auto=compress&cs=tinysrgb&w=400" },
+ 
+     // 🍪 Snacks
+  { id: 60, name: "Potato Chips", price: 20, category: "Snacks", rating: 4.2, reviews: 80, image: "https://images.pexels.com/photos/568805/pexels-photo-568805.jpeg?auto=compress&cs=tinysrgb&w=400" },
+  { id: 61, name: "Namkeen", price: 60, category: "Snacks", rating: 4.4, reviews: 95, image: "https://images.pexels.com/photos/4553111/pexels-photo-4553111.jpeg?auto=compress&cs=tinysrgb&w=400" },
+  { id: 62, name: "Chocolate", price: 100, category: "Snacks", rating: 4.7, reviews: 140, image: "https://images.pexels.com/photos/65882/chocolate-dark-coffee-confiserie-65882.jpeg?auto=compress&cs=tinysrgb&w=400" },
+  { id: 63, name: "Biscuits", price: 30, category: "Snacks", rating: 4.3, reviews: 110, image: "https://images.pexels.com/photos/890577/pexels-photo-890577.jpeg?auto=compress&cs=tinysrgb&w=400" },
 
-  // 🥤 Beverages
-  { id: 42, name: "Orange Juice", price: 80, category: "Beverages", rating: 4.5, reviews: 130, image: "https://images.pexels.com/photos/96974/pexels-photo-96974.jpeg?auto=compress&cs=tinysrgb&w=400" },
-  { id: 44, name: "Green Tea", price: 150, category: "Beverages", rating: 4.4, reviews: 120, image: "https://images.pexels.com/photos/792613/pexels-photo-792613.jpeg?auto=compress&cs=tinysrgb&w=400" },
-  { id: 45, name: "Coffee", price: 200, category: "Beverages", rating: 4.7, reviews: 190, image: "https://images.pexels.com/photos/312418/pexels-photo-312418.jpeg?auto=compress&cs=tinysrgb&w=400" },
-  { id: 46, name: "Strawberry Juice", price: 70, category: "Beverages", rating: 4.5, reviews: 135, image: "https://images.pexels.com/photos/3625372/pexels-photo-3625372.jpeg?auto=compress&cs=tinysrgb&w=400" },
-  { id: 47, name: "Lemonade", price: 50, category: "Beverages", rating: 4.3, reviews: 100, image: "https://images.pexels.com/photos/2109099/pexels-photo-2109099.jpeg?auto=compress&cs=tinysrgb&w=400" },
-
-  // 🌾 Grains
-  { id: 48, name: "Rice", price: 80, category: "Grains", rating: 4.5, reviews: 160, image: "https://images.pexels.com/photos/723198/pexels-photo-723198.jpeg?auto=compress&cs=tinysrgb&w=400" },
-  { id: 50, name: "Oats", price: 120, category: "Grains", rating: 4.6, reviews: 150, image: "https://images.pexels.com/photos/216951/pexels-photo-216951.jpeg?auto=compress&cs=tinysrgb&w=400" },
-  { id: 51, name: "Dosa", price: 90, category: "Grains", rating: 4.3, reviews: 110, image: "https://images.pexels.com/photos/5560763/pexels-photo-5560763.jpeg?auto=compress&cs=tinysrgb&w=400" },
+  // 🌰 Dry Fruits
+  { id: 70, name: "Almonds", price: 600, category: "Dry Fruits", rating: 4.6, reviews: 90, image: "https://images.pexels.com/photos/1013420/pexels-photo-1013420.jpeg?auto=compress&cs=tinysrgb&w=400" },
+  { id: 71, name: "Cashew", price: 700, category: "Dry Fruits", rating: 4.7, reviews: 85, image: "https://images.pexels.com/photos/1295572/pexels-photo-1295572.jpeg?auto=compress&cs=tinysrgb&w=400" },
+  { id: 72, name: "Raisins", price: 250, category: "Dry Fruits", rating: 4.4, reviews: 70, image: "https://images.pexels.com/photos/4033324/pexels-photo-4033324.jpeg?auto=compress&cs=tinysrgb&w=400" },
+  { id: 73, name: "Dates", price: 300, category: "Dry Fruits", rating: 4.5, reviews: 75, image: "https://images.pexels.com/photos/5945755/pexels-photo-5945755.jpeg?auto=compress&cs=tinysrgb&w=400" },
 ]
-
-const categories = ["All", "Fruits", "Vegetables", "Dairy", "Bakery", "Beverages", "Grains"]
+const categories = ["All", "Fruits", "Vegetables", "Dairy", "Bakery", "Snacks", "Dry Fruits"]
 
 const perks = [
   { icon: "🚚", title: "Fast Delivery", text: "Next-day delivery" },
   { icon: "🌱", title: "Fresh Quality", text: "Handpicked daily" },
   { icon: "🔒", title: "Secure Payment", text: "UPI, Card & COD" },
 ]
+const recipes = [
+  { id: "fruit-salad", emoji: "🥗", name: "Fruit Salad", items: ["Apple", "Banana", "Orange", "Strawberry", "Pineapple"] },
+  { id: "sandwich", emoji: "🥪", name: "Veg Sandwich", items: ["Brown Bread", "Butter", "Tomato", "Cucumber", "Onion", "Cheese"] },
+  { id: "pizza", emoji: "🍕", name: "Homemade Pizza", items: ["Pizza Base", "Cheese", "Tomato", "Onion"] },
+  { id: "mango-shake", emoji: "🥭", name: "Mango Shake", items: ["Mango", "Milk"] },
+  { id: "aloo", emoji: "🥔", name: "Aloo Tomato Sabzi", items: ["Potato", "Tomato", "Onion"] },
+]
 
 export default function Home() {
-  const { addToCart, toggleWishlist, wishlist, search, setSearch, darkMode, setDarkMode, cartCount } = useCart()
+  const { addToCart, toggleWishlist, wishlist, search, setSearch, darkMode, setDarkMode, cartCount } =  useCart()
   const [selectedProduct, setSelectedProduct] = useState(null)
   const [activeCategory, setActiveCategory] = useState("All")
 
@@ -74,6 +80,8 @@ export default function Home() {
 
   const bg = darkMode ? "bg-gray-900 text-white" : "bg-gray-100 text-black"
   const perkBg = darkMode ? "bg-gray-800" : "bg-white"
+  const recipeItems = (r) => r.items.map((n) => products.find((p) => p.name === n)).filter(Boolean)
+  const recipeTotal = (r) => recipeItems(r).reduce((sum, p) => sum + p.price, 0)
 
   return (
     <div className={`min-h-screen overflow-x-hidden ${bg}`}>
@@ -120,6 +128,30 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+    {/* Recipes */}
+  <section className="max-w-7xl mx-auto px-4 sm:px-6 mt-8">
+  <h2 className="text-xl sm:text-3xl font-bold mb-1">👩‍🍳 आज काय बनवायचं?</h2>
+  <p className="text-gray-500 mb-4">एका क्लिकमध्ये सगळे घटक cart मध्ये</p>
+
+  <div className="flex gap-3 sm:gap-4 overflow-x-auto pb-3 [scrollbar-width:none]">
+    {recipes.map((r) => (
+      <div key={r.id} className={`${perkBg} shrink-0 w-56 sm:w-64 rounded-2xl shadow p-4 flex flex-col`}>
+        <div className="text-4xl">{r.emoji}</div>
+        <h3 className="font-bold text-lg mt-2">{r.name}</h3>
+        <p className="text-gray-500 text-sm mt-1 flex-1">{r.items.join(", ")}</p>
+        <p className="font-bold text-green-600 mt-3">₹{recipeTotal(r)}</p>
+        <button
+          onClick={() => addRecipe(recipeItems(r), r.name)}
+          className="mt-2 bg-green-600 hover:bg-green-700 text-white py-2 rounded-xl font-bold duration-300"
+        >
+          🛒 सगळं cart मध्ये टाका
+        </button>
+      </div>
+    ))}
+  </div>
+</section>
+
 
       {/* Products */}
       <div id="products" className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 scroll-mt-32">
