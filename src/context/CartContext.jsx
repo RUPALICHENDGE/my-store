@@ -16,20 +16,44 @@ export function CartProvider({ children }) {
   const [loaded, setLoaded] = useState(false)
   const [lang, setLang] = useState("en")
 
-  // आधी सेव्ह केलेली भाषा, orders आणि यादी परत आणा
+  // आधी सेव्ह केलेली भाषा, cart, wishlist, dark mode, orders आणि यादी परत आणा
   useEffect(() => {
+    const read = (key, setter) => {
+      try {
+        const v = localStorage.getItem(key)
+        if (v) setter(JSON.parse(v))
+      } catch (e) {}
+    }
+
     try {
       const l = localStorage.getItem("lang")
       if (l === "mr" || l === "en") setLang(l)
-
-      const o = localStorage.getItem("orders")
-      if (o) setOrders(JSON.parse(o))
-
-      const list = localStorage.getItem("monthlyList")
-      if (list) setSavedList(JSON.parse(list))
     } catch (e) {}
+
+    read("cart", setCart)
+    read("wishlist", setWishlist)
+    read("darkMode", setDarkMode)
+    read("orders", setOrders)
+    read("monthlyList", setSavedList)
+
     setLoaded(true)
   }, [])
+
+  // बदल झाला की सेव्ह करा (पहिल्यांदा लोड होण्याआधी नाही, नाहीतर जुना डेटा पुसला जातो)
+  useEffect(() => {
+    if (!loaded) return
+    try { localStorage.setItem("cart", JSON.stringify(cart)) } catch (e) {}
+  }, [cart, loaded])
+
+  useEffect(() => {
+    if (!loaded) return
+    try { localStorage.setItem("wishlist", JSON.stringify(wishlist)) } catch (e) {}
+  }, [wishlist, loaded])
+
+  useEffect(() => {
+    if (!loaded) return
+    try { localStorage.setItem("darkMode", JSON.stringify(darkMode)) } catch (e) {}
+  }, [darkMode, loaded])
 
   useEffect(() => {
     if (!loaded) return
