@@ -7,6 +7,7 @@ import ProductCard from "@/components/ProductCard"
 import ProductModal from "@/components/ProductModal"
 import Footer from "@/components/Footer"
 import MonthlyList from "@/components/MonthlyList"
+import Link from "next/link"
 
 const products = [
   // 🍎 Fruits
@@ -86,7 +87,7 @@ export default function Home() {
   const recipeTotal = (r) => recipeItems(r).reduce((sum, p) => sum + p.price, 0)
 
   return (
-    <div className={`min-h-screen overflow-x-hidden ${bg}`}>
+    <div className={`min-h-screen overflow-x-clip ${bg}`}>
 
       <Navbar
         cartCount={cartCount}
@@ -202,6 +203,14 @@ export default function Home() {
         closeModal={() => setSelectedProduct(null)}
         addToCart={addToCart}
       />
+      {/* Floating Cart Button */}
+     <Link
+       href="/cart"
+       aria-label="Open cart"
+       className="fixed bottom-5 right-5 z-50 bg-green-600 hover:bg-green-700 text-white rounded-full shadow-2xl px-5 py-4 font-bold flex items-center gap-2 duration-300 hover:scale-105"
+       >
+       🛒 <span>{cartCount}</span>
+      </Link>
 
       <Footer />
     </div>

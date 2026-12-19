@@ -4,7 +4,7 @@ import { useCart } from "@/context/CartContext"
 import { useRouter } from "next/navigation"
 
 export default function CartPage() {
-  const { cart, removeFromCart, updateQty, cartTotal, darkMode } = useCart()
+  const { cart, cartTotal, darkMode, updateQty, removeFromCart, saveMonthlyList, t } = useCart()
   const router = useRouter()
 
   const bg = darkMode ? "bg-gray-900 text-white" : "bg-gray-100 text-black"
@@ -97,6 +97,12 @@ export default function CartPage() {
             >
               Continue Shopping
             </button>
+              <button
+                 onClick={saveMonthlyList}
+                 className="mt-3 bg-yellow-400 hover:bg-yellow-500 text-black w-full py-3 rounded-xl font-bold duration-300"
+                >
+              📝 {t("save_as_list")}
+             </button>
           </div>
 
         </div>

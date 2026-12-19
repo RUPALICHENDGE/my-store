@@ -83,6 +83,7 @@ export const translations = {
     toast_list_added: "Monthly list added to cart! 🛒",
     toast_list_cleared: "List cleared",
     toast_cart_empty: "Cart is empty, add some items first",
+    save_as_list: "Save as monthly list",
   },
 
   mr: {
@@ -168,6 +169,7 @@ export const translations = {
     toast_list_added: "मासिक यादी कार्टमध्ये टाकली! 🛒",
     toast_list_cleared: "यादी काढली",
     toast_cart_empty: "कार्ट रिकामं आहे, आधी वस्तू टाका",
+    save_as_list: "मासिक यादी म्हणून सेव्ह करा",
   },
 }
 
